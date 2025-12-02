@@ -1,0 +1,39 @@
+*Weighted Summing Amplifier Design
+.include Lm358.mod
+
+*setting power supply (+15V and -15V)
+
+VCC 7 0 DC 15
+VEE 4 0 DC -15
+
+*setting up Step signal 3u(t)(at node 3), which go from 0V to 3V in 1ms
+
+V1 3 0 PULSE(0 3 1ms 1u 1u 1s 2s)
+
+*setting up Step signal 2u(t)(at node 5), which go from 0V to 2V in 1ms
+
+V2 5 0 PULSE(0 2 1ms 1u 1u 1s 2s)
+
+*Vout = 2V1 - V2
+
+*Resistors R1(Input for V2) and Resistor Rf(Feedback), R1=Rf=10k
+
+R1 5 2 10k
+Rf 6 2 10k
+
+*setting Op-Amp whose pins are VCC,VEE,+IN,-In and out
+
+X1 3 2 7 4 6 LM358/NS
+
+*transient state analysis (checks voltage every 0.1ms for 5ms 
+.tran 0.1ms 5ms
+
+*Ploting the graph
+.control
+run
+
+*Plot V1 (node 3), V2 (node 5), and Output (node 6)
+
+wrdata output_graph_1 v(3) v(5) v(6)
+.endc
+.end

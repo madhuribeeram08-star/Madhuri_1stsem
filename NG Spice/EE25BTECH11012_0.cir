@@ -1,0 +1,39 @@
+* CMOS Inverter: Extraction of Noise Margins
+
+.include 2N7000.mod
+.include BS250.mod
+
+* setting power supply to 5V
+
+VDD 1 0 DC 5
+
+* (Dummy input souce) We set Vin(Input Voltage) to 0 initially, but the .dc command will override this
+
+Vin 2 0 DC 0
+
+* PMOS Transistor (Top) - Pulls up the to VDD
+
+X1 3 2 1 BS250P
+
+* NMOS Transistor (Bottom) - Pulls down the output to Ground
+
+X2 3 2 0 2n7000
+
+* DC-Sweep
+* sweep Vin from 0 to VDD (5V) in 0.01V steps
+
+.dc Vin 0 5 0.01
+
+.control
+run
+
+* Calculating the Derivative(Slope)
+* Noise margins are found where the slope = -1.
+
+let slope = deriv(v(3))
+
+* Saving the Data to 'output_cmos.dat'
+
+wrdata output_cmos.dat v(2) v(3) slope
+.endc
+.end
